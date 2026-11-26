@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Main Pintar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#12324a; --bg2:#0d2538; --ink:#fff7e6; --muted:#9fc0d6;
+  --sun:#ffc93c; --coral:#ff6b6b; --mint:#3ddc97; --sky:#5cc8ff; --card:#1b4766;
+  --u:clamp(14px, calc(.9vw + 1.1vh + 6px), 36px);
+}
+html{font-size:var(--u)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 90% at 50% 0,var(--bg),var(--bg2));color:var(--ink);
+  font-family:"Baloo 2","Trebuchet MS",system-ui,sans-serif;font-weight:500;line-height:1.25;-webkit-tap-highlight-color:transparent;
+  padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+:focus{outline:none}
+:focus-visible{outline:.22rem solid var(--sun);outline-offset:.22rem}
+#app{width:100%;max-width:90rem;margin:0 auto;padding:1rem clamp(1rem,4vw,3rem) 2rem}
+header{display:flex;align-items:flex-start;gap:1rem;margin-bottom:1.2rem;flex-wrap:wrap}
+header h1{margin:0;font-size:1.8rem;font-weight:800;flex:1;min-width:10rem}
+.back{background:var(--card);padding:.5rem 1.1rem;border-radius:99px;font-weight:700;font-size:1rem}
+.hint{color:var(--muted);font-size:.85rem;margin:1.5rem 0 0}
+
+/* panel remote HP di TV */
+#net{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;justify-content:flex-end}
+.chips,.rank{display:flex;gap:.5rem;flex-wrap:wrap}
+.chip{background:var(--card);border:.15rem solid var(--c,#fff);border-radius:99px;padding:.15rem .8rem;font-weight:700;font-size:1rem}
+.join{display:flex;align-items:center;gap:.8rem;background:var(--card);border-radius:1.1rem;padding:.6rem .9rem;font-size:.85rem;max-width:20rem}
+.qr{width:6.5rem;height:6.5rem;flex:none;background:#fff7e6;border-radius:.6rem;padding:.4rem}
+.qr img,.qr canvas{width:100%!important;height:100%!important;display:block}
+
+/* menu */
+.menu,.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1.1rem}
+.gcard{display:flex;flex-direction:column;align-items:flex-start;gap:.3rem;text-align:left;padding:1.4rem;border-radius:1.4rem;
+  background:var(--c);color:#12324a;min-height:11rem;transition:transform .15s}
+.gcard:hover,.gcard:focus-visible{transform:scale(1.04)}
+.gcard .ic{font-size:2.6rem;line-height:1}
+.gcard b{font-size:1.5rem;font-weight:800}
+.gcard span{font-size:1rem;opacity:.85}
+.lv{background:var(--card);border-radius:1.4rem;padding:1.3rem;text-align:left;display:flex;flex-direction:column;gap:.3rem}
+.lv b{font-size:1.6rem;font-weight:800}
+.stars{font-size:1.4rem;letter-spacing:.15rem;color:var(--sun)}
+.stars i{font-style:normal;color:#ffffff30}
+
+/* main */
+.bar{display:flex;justify-content:space-between;align-items:center;font-size:1.1rem;font-weight:700;margin-bottom:1rem}
+.prog{flex:1;height:.7rem;border-radius:9px;background:#ffffff1f;margin:0 1rem;overflow:hidden}
+.prog>div{height:100%;background:var(--mint);width:0;transition:width .3s}
+.ask{font-size:1.6rem;font-weight:800;text-align:center;margin:.6rem 0 1.2rem}
+.seq{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem;margin-bottom:2rem}
+.tile{min-width:4.4rem;padding:.5rem .6rem;text-align:center;border-radius:1.1rem;background:var(--card);font-size:2.6rem;font-weight:800}
+.tile.blank{background:transparent;border:.2rem dashed var(--sun);color:var(--sun)}
+.tile.ok{background:var(--mint);color:#0d2538;border-color:var(--mint)}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;max-width:44rem;margin:0 auto}
+@media (min-width:56rem){.opts{grid-template-columns:repeat(4,1fr);max-width:none}}
+.opt{padding:1rem .5rem;border-radius:1.3rem;background:var(--sun);color:#12324a;font-size:2.4rem;font-weight:800}
+.opt.bad{background:var(--coral);color:#fff;animation:shake .35s}
+.opt[disabled]{cursor:default}
+@keyframes shake{25%{transform:translateX(-.4rem)}75%{transform:translateX(.4rem)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.res{text-align:center;padding:2rem 0}
+.res .big{font-size:4rem;letter-spacing:.3rem;color:var(--sun)}
+.res h2{font-size:2.2rem;margin:.3rem 0}
+.res p{font-size:1.3rem;margin:.2rem 0 1.4rem;color:var(--muted)}
+.res .rank{justify-content:center;margin-bottom:1.6rem;font-size:1.3rem}
+.row{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+.btn{background:var(--sun);color:#12324a;padding:.7rem 1.6rem;border-radius:99px;font-size:1.3rem;font-weight:800}
+.btn.alt{background:var(--card);color:var(--ink)}
+
+/* tampilan remote di HP */
+#rm{min-height:100vh;display:flex;flex-direction:column;gap:3vw;padding:4vw;user-select:none}
+#rtop{font-size:6vw;font-weight:800;text-align:center}
+#rmsg{font-size:5vw;text-align:center;color:var(--muted);min-height:2.6em}
+#rbtns{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:3vw}
+.rb{border-radius:6vw;font-size:18vw;font-weight:800;color:#12324a;min-height:30vw}
+.rb:nth-child(1){background:var(--coral)}.rb:nth-child(2){background:var(--sun)}
+.rb:nth-child(3){background:var(--mint)}.rb:nth-child(4){background:var(--sky)}
+.rb:active{transform:scale(.96)}
+.rb[disabled]{opacity:.25}
+@media (orientation:landscape){#rbtns{grid-template-columns:repeat(4,1fr)}.rb{font-size:12vw;min-height:0}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const $ = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstChild; };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+let actx;
+function beep(ok) {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'sine'; o.frequency.value = ok ? 784 : 220;
+    g.gain.setValueAtTime(.15, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + .25);
+    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + .25);
+  } catch (e) {}
+}
+const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const rnd = (a, b) => a + (Math.random() * (b - a + 1) | 0);
+
+/* ============ HUB TV: terima HP sebagai remote (PeerJS) ============
+   Lapisan jaringan ada di startHost() dan remoteMode(). Mau ganti ke Supabase
+   Realtime? Cukup tukar dua fungsi itu; game tidak tersentuh. */
+const AV = [['🦊','Rubah','#ff9f43'],['🐼','Panda','#e8eef2'],['🐸','Katak','#3ddc97'],['🐯','Harimau','#ffc93c'],
+            ['🦁','Singa','#ffb347'],['🐰','Kelinci','#ff9ff3'],['🐨','Koala','#9fc0d6'],['🐙','Gurita','#ff6b6b']];
+const Hub = { code: '', state: 'init', players: [], cur: null, playing: false, qr: null, n: 0 };
+const send = (p, m) => { try { p.c.send(m); } catch (e) {} };
+const bcast = (m) => Hub.players.forEach(p => send(p, m));
+
+function startHost() {
+  if (typeof Peer === 'undefined') { Hub.state = 'fail'; return renderNet(); }
+  Hub.code = String(rnd(1000, 9999));
+  const peer = new Peer('mpintar-' + Hub.code);
+  peer.on('error', e => { if (e.type === 'unavailable-id') startHost(); else { Hub.state = 'fail'; renderNet(); } });
+  peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
+  peer.on('open', () => {
+    Hub.state = 'ready';
+    const url = location.href.split('#')[0] + '#r=' + Hub.code;
+    const box = document.createElement('div');
+    try { new QRCode(box, { text: url, width: 256, height: 256, colorDark: '#12324a', colorLight: '#fff7e6' }); } catch (e) {}
+    Hub.qr = box; renderNet();
+  });
+  peer.on('connection', c => {
+    c.on('open', () => {
+      const a = AV[Hub.n++ % AV.length];
+      const p = { c, emoji: a[0], name: a[1], color: a[2], score: 0, locked: false };
+      Hub.players.push(p);
+      send(p, { t: 'you', emoji: p.emoji, name: p.name });
+      if (Hub.cur && !Hub.cur.done) send(p, { t: 'q', opts: Hub.cur.opts }); else send(p, { t: 'idle', msg: 'Lihat ke TV ya!' });
+      renderNet();
+    });
+    c.on('data', m => {
+      const p = Hub.players.find(x => x.c === c);
+      if (!p || !m || m.t !== 'a' || p.locked || !Hub.cur) return;
+      answer(p, Hub.cur.opts[m.i]);
+    });
+    c.on('close', () => { Hub.players = Hub.players.filter(x => x.c !== c); renderNet(); });
+  });
+}
+function answer(p, v) {
+  const cur = Hub.cur; if (!cur || cur.done) return;
+  if (v === cur.ans) {
+    cur.done = true; if (p) p.score++;
+    Hub.players.forEach(x => send(x, x === p ? { t: 'fb', ok: true } : { t: 'idle', msg: p ? p.name + ' lebih cepat!' : 'Soal berikutnya...' }));
+    cur.cb(true, p, v);
+  } else {
+    if (p) { p.locked = true; send(p, { t: 'fb', ok: false }); }
+    cur.cb(false, p, v);
+  }
+  renderNet();
+}
+/* API yang dipakai tiap game */
+const api = {
+  choices(opts, ans, cb) { Hub.cur = { opts, ans, cb, done: false }; Hub.players.forEach(p => p.locked = false); Hub.playing = true; bcast({ t: 'q', opts }); renderNet(); },
+  answer,
+  idle(msg) { Hub.cur = null; Hub.playing = false; bcast({ t: 'idle', msg: msg || 'Lihat ke TV ya!' }); renderNet(); },
+  reset() { Hub.players.forEach(p => p.score = 0); renderNet(); },
+  players() { return [...Hub.players].sort((a, b) => b.score - a.score); }
+};
+const chipsHTML = (cls) => Hub.players.length
+  ? `<div class="${cls}">${api.players().map(p => `<span class="chip" style="--c:${p.color}">${p.emoji} ${p.name} <b>${p.score}</b></span>`).join('')}</div>` : '';
+function renderNet() {
+  const n = document.getElementById('net'); if (!n) return;
+  n.innerHTML = chipsHTML('chips');
+  if (Hub.playing) return;
+  const j = $('<div class="join"></div>');
+  if (Hub.state === 'ready' && Hub.qr) {
+    const q = $('<div class="qr"></div>'); q.appendChild(Hub.qr); j.appendChild(q);
+    j.appendChild($('<div><b>Main pakai HP</b><br>Scan QR ini dengan kamera HP.</div>'));
+  } else j.textContent = Hub.state === 'fail' ? 'Remote HP tidak aktif (cek internet). Pakai mouse atau keyboard.' : 'Menyiapkan remote HP...';
+  n.appendChild(j);
+}
+
+/* ============ Game 1: Lengkapi Angka ============ */
+const lengkapi = {
+  id: 'lengkapi', title: 'Lengkapi Angka', icon: '🔢', color: '--sun',
+  desc: 'Cari angka yang hilang.',
+  levels: [{ id: 20, label: 'Angka 1–20' }, { id: 50, label: 'Angka 1–50' }, { id: 100, label: 'Angka 1–100' }],
+  rounds: 10,
+  question(max) {
+    const s = rnd(1, max - 4), b = rnd(0, 4), seq = [0, 1, 2, 3, 4].map(i => s + i), ans = seq[b];
+    const pool = new Set();
+    [-10, -5, -4, -3, -2, 2, 3, 4, 5, 10].forEach(d => {
+      const n = ans + d;
+      if (n >= 1 && n <= max && !seq.includes(n) && (Math.abs(d) < 10 || max > 20)) pool.add(n);
+    });
+    const opts = shuffle([...pool]).slice(0, 3);
+    for (let n = 1; opts.length < 3 && n <= max; n++) if (!seq.includes(n) && !opts.includes(n)) opts.push(n);
+    return { seq, b, ans, opts: shuffle([ans, ...opts]) };
+  },
+  mount(el, api) {
+    const key = 'best:' + this.id, self = this;
+    const stars = (n) => '<span class="stars">' + [1, 2, 3].map(i => i <= n ? '★' : '<i>★</i>').join('') + '</span>';
+    function pickLevel() {
+      api.idle('Pilih level di TV ya!');
+      const best = store.get(key, {});
+      el.innerHTML = '<div class="levels"></div><p class="hint">Pilih level di layar. Pakai panah + OK jika dari remote TV.</p>';
+      const box = el.firstChild;
+      self.levels.forEach(l => {
+        const b = $(`<button class="lv"><b>${l.label}</b>${stars(best[l.id] || 0)}</button>`);
+        b.onclick = () => play(l);
+        box.appendChild(b);
+      });
+      box.firstChild.focus();
+    }
+    function play(l) {
+      let n = 0, score = 0, q, tried;
+      api.reset();
+      el.innerHTML = `<div class="bar"><span id="no"></span><div class="prog"><div id="pg"></div></div><span id="sc"></span></div>
+        <div class="ask" id="ask"></div><div class="seq" id="seq"></div><div class="opts" id="opts"></div>`;
+      const seqEl = el.querySelector('#seq'), optEl = el.querySelector('#opts'), ask = el.querySelector('#ask');
+      function next() {
+        if (n === self.rounds) return finish();
+        q = self.question(l.id); tried = false; n++;
+        el.querySelector('#no').textContent = `Soal ${n}/${self.rounds}`;
+        el.querySelector('#pg').style.width = ((n - 1) / self.rounds * 100) + '%';
+        el.querySelector('#sc').textContent = `⭐ ${score}`;
+        ask.textContent = 'Angka berapa yang hilang?';
+        seqEl.innerHTML = ''; optEl.innerHTML = '';
+        q.seq.forEach((v, i) => seqEl.appendChild($(`<div class="tile${i === q.b ? ' blank' : ''}">${i === q.b ? '?' : v}</div>`)));
+        q.opts.forEach((v, i) => {
+          const b = $(`<button class="opt" data-key="${i + 1}">${v}</button>`);
+          b.onclick = () => api.answer(null, v);
+          optEl.appendChild(b);
+        });
+        optEl.firstChild.focus();
+        api.choices(q.opts, q.ans, (ok, who, v) => {
+          if (ok) {
+            beep(true); if (!tried) score++;
+            const t = seqEl.children[q.b]; t.textContent = v; t.className = 'tile ok';
+            optEl.querySelectorAll('button').forEach(x => x.disabled = true);
+            ask.textContent = who ? `${who.emoji} ${who.name} benar!` : 'Benar!';
+            el.querySelector('#sc').textContent = `⭐ ${score}`;
+            setTimeout(next, 1200);
+          } else {
+            beep(false); tried = true;
+            const b = [...optEl.children].find(x => x.textContent == v); if (b) { b.classList.add('bad'); b.disabled = true; }
+            if (who) ask.textContent = `${who.emoji} ${who.name} salah, ayo coba lagi!`;
+            const left = optEl.querySelector('button:not([disabled])'); if (left && !who) left.focus();
+          }
+        });
+      }
+      function finish() {
+        api.idle('Ronde selesai! Lihat TV.');
+        const st = score >= 9 ? 3 : score >= 7 ? 2 : 1;
+        const best = store.get(key, {}); best[l.id] = Math.max(best[l.id] || 0, st); store.set(key, best);
+        const msg = st === 3 ? 'Hebat sekali!' : st === 2 ? 'Bagus!' : 'Ayo coba lagi!';
+        el.innerHTML = `<div class="res"><div class="big">${'★'.repeat(st)}</div><h2>${msg}</h2>
+          <p>Benar langsung ${score} dari ${self.rounds} soal</p>${chipsHTML('rank')}
+          <div class="row"><button class="btn" id="again">Main lagi</button><button class="btn alt" id="lv">Pilih level</button></div></div>`;
+        el.querySelector('#again').onclick = () => play(l);
+        el.querySelector('#lv').onclick = pickLevel;
+        el.querySelector('#again').focus();
+      }
+      next();
+    }
+    pickLevel();
+  }
+};
+
+/* Daftar game: tambah objek baru di sini, kartu menu otomatis muncul.
+   Game cukup memanggil api.choices(opsi, jawabanBenar, callback) agar HP ikut bisa menjawab. */
+const GAMES = [lengkapi];
+
+/* ============ Router & menu TV ============ */
+const app = document.getElementById('app');
+function route() {
+  const id = location.hash.slice(1), g = GAMES.find(x => x.id === id);
+  app.innerHTML = '';
+  api.idle('Pilih game di TV ya!');
+  if (!g) {
+    app.innerHTML = '<header><h1>Main Pintar</h1><div id="net"></div></header><div class="menu"></div><p class="hint">Sentuh kartu, atau pakai panah dan OK di remote.</p>';
+    const m = app.querySelector('.menu');
+    GAMES.forEach(x => {
+      const b = $(`<button class="gcard" style="--c:var(${x.color})"><span class="ic">${x.icon}</span><b>${x.title}</b><span>${x.desc}</span></button>`);
+      b.onclick = () => { location.hash = x.id; };
+      m.appendChild(b);
+    });
+    m.firstChild.focus(); renderNet();
+    return;
+  }
+  app.innerHTML = `<header><button class="back" id="bk">‹ Menu</button><h1>${g.icon} ${g.title}</h1><div id="net"></div></header><div id="stage"></div>`;
+  app.querySelector('#bk').onclick = () => { location.hash = ''; };
+  g.mount(app.querySelector('#stage'), api);
+  renderNet();
+}
+
+/* Navigasi remote TV / keyboard: panah, Enter, Back, angka 1-4 */
+function keys() {
+  addEventListener('keydown', (e) => {
+    const dirs = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    if (e.key === 'Escape' || e.key === 'Backspace' || e.key === 'BrowserBack' || e.keyCode === 10009) {
+      if (location.hash) { e.preventDefault(); location.hash = ''; }
+      return;
+    }
+    if (/^[1-4]$/.test(e.key)) { const o = document.querySelector(`.opt[data-key="${e.key}"]:not([disabled])`); if (o) o.click(); return; }
+    const d = dirs[e.key]; if (!d) return;
+    e.preventDefault();
+    const els = [...document.querySelectorAll('button:not([disabled])')], cur = document.activeElement;
+    if (!els.includes(cur)) { if (els[0]) els[0].focus(); return; }
+    const c = cur.getBoundingClientRect(), cx = c.left + c.width / 2, cy = c.top + c.height / 2;
+    let best = null, bs = 1e9;
+    els.forEach(el => {
+      if (el === cur) return;
+      const r = el.getBoundingClientRect(), dx = r.left + r.width / 2 - cx, dy = r.top + r.height / 2 - cy;
+      const main = d[0] ? dx * d[0] : dy * d[1], side = d[0] ? Math.abs(dy) : Math.abs(dx);
+      if (main <= 1) return;
+      const s = main + side * 2; if (s < bs) { bs = s; best = el; }
+    });
+    if (best) best.focus();
+  });
+}
+
+/* ============ Mode remote (HP): dibuka dari QR, alamat ...#r=1234 ============ */
+function remoteMode(code) {
+  document.title = 'Remote – Main Pintar';
+  document.body.innerHTML = '<div id="rm"><div id="rtop">Menghubungkan...</div><div id="rmsg"></div><div id="rbtns"></div></div>';
+  const top = document.getElementById('rtop'), msg = document.getElementById('rmsg'), box = document.getElementById('rbtns');
+  const say = (t) => { msg.textContent = t; };
+  let conn, me = '';
+  const peer = new Peer();
+  peer.on('error', e => {
+    top.textContent = '😕';
+    say(e.type === 'peer-unavailable' ? 'Kode tidak ditemukan. Scan ulang QR di TV.' : 'Gagal terhubung (' + e.type + '). Muat ulang halaman.');
+  });
+  peer.on('open', () => {
+    conn = peer.connect('mpintar-' + code, { reliable: true });
+    conn.on('close', () => { top.textContent = '😕'; say('Terputus dari TV. Muat ulang halaman ini.'); box.innerHTML = ''; });
+    conn.on('data', m => {
+      if (m.t === 'you') { me = m.emoji; top.textContent = `${m.emoji} Kamu ${m.name}`; say('Terhubung! Lihat ke TV ya.'); }
+      else if (m.t === 'idle') { box.innerHTML = ''; say(m.msg); }
+      else if (m.t === 'q') {
+        say('Pilih jawabannya!'); box.innerHTML = '';
+        m.opts.forEach((v, i) => {
+          const b = $(`<button class="rb">${v}</button>`);
+          b.onclick = () => { try { navigator.vibrate(30); } catch (e) {} box.querySelectorAll('button').forEach(x => x.disabled = true); b.dataset.pick = 1; conn.send({ t: 'a', i }); };
+          box.appendChild(b);
+        });
+      } else if (m.t === 'fb') {
+        try { navigator.vibrate(m.ok ? [60, 40, 60] : 200); } catch (e) {}
+        if (m.ok) { box.innerHTML = ''; say('✅ Benar! Tunggu soal berikutnya.'); }
+        else { box.querySelectorAll('button').forEach(x => { if (!x.dataset.pick) x.disabled = false; }); say('❌ Salah, coba lagi!'); }
+      }
+    });
+  });
+}
+
+const rm = location.hash.match(/^#r=(\d{4})$/);
+if (rm) { typeof Peer === 'undefined' ? (document.body.textContent = 'Butuh koneksi internet.') : remoteMode(rm[1]); }
+else { addEventListener('hashchange', route); keys(); startHost(); route(); }
+</script>
+</body>
+</html>
