@@ -143,7 +143,8 @@ function startHost() {
     });
     c.on('data', m => {
       const p = Hub.players.find(x => x.c === c);
-      if (!p || !m || m.t !== 'a' || p.locked || !Hub.cur) return;
+      if (!p || !m || m.t !== 'a' || p.locked || !Hub.cur || Hub.cur.done) return;
+      if (typeof m.i !== 'number' || m.i < 0 || m.i >= Hub.cur.opts.length) return;
       answer(p, Hub.cur.opts[m.i]);
     });
     c.on('close', () => { Hub.players = Hub.players.filter(x => x.c !== c); renderNet(); });
@@ -329,29 +330,73 @@ function remoteMode(code) {
   document.body.innerHTML = '<div id="rm"><div id="rtop">Menghubungkan...</div><div id="rmsg"></div><div id="rbtns"></div></div>';
   const top = document.getElementById('rtop'), msg = document.getElementById('rmsg'), box = document.getElementById('rbtns');
   const say = (t) => { msg.textContent = t; };
-  let conn, me = '';
+  let conn, me = '', guardTimer = null;
+  const clearGuard = () => { if (guardTimer) { clearTimeout(guardTimer); guardTimer = null; } };
+  const unlockRemaining = () => {
+    clearGuard();
+    box.querySelectorAll('button').forEach(x => {
+      if (x.dataset.wrong === '1') {
+        x.disabled = true;
+      } else {
+        delete x.dataset.pick;
+        x.disabled = false;
+      }
+    });
+  };
   const peer = new Peer();
   peer.on('error', e => {
+    clearGuard();
     top.textContent = '😕';
     say(e.type === 'peer-unavailable' ? 'Kode tidak ditemukan. Scan ulang QR di TV.' : 'Gagal terhubung (' + e.type + '). Muat ulang halaman.');
   });
   peer.on('open', () => {
     conn = peer.connect('mpintar-' + code, { reliable: true });
-    conn.on('close', () => { top.textContent = '😕'; say('Terputus dari TV. Muat ulang halaman ini.'); box.innerHTML = ''; });
+    conn.on('close', () => { clearGuard(); top.textContent = '😕'; say('Terputus dari TV. Muat ulang halaman ini.'); box.innerHTML = ''; });
     conn.on('data', m => {
-      if (m.t === 'you') { me = m.emoji; top.textContent = `${m.emoji} Kamu ${m.name}`; say('Terhubung! Lihat ke TV ya.'); }
-      else if (m.t === 'idle') { box.innerHTML = ''; say(m.msg); }
+      if (m.t === 'you') { clearGuard(); me = m.emoji; top.textContent = `${m.emoji} Kamu ${m.name}`; say('Terhubung! Lihat ke TV ya.'); }
+      else if (m.t === 'idle') { clearGuard(); box.innerHTML = ''; say(m.msg); }
       else if (m.t === 'q') {
+        clearGuard();
         say('Pilih jawabannya!'); box.innerHTML = '';
         m.opts.forEach((v, i) => {
           const b = $(`<button class="rb">${v}</button>`);
-          b.onclick = () => { try { navigator.vibrate(30); } catch (e) {} box.querySelectorAll('button').forEach(x => x.disabled = true); b.dataset.pick = 1; conn.send({ t: 'a', i }); };
+          b.onclick = () => {
+            if (!conn || !conn.open) { say('Koneksi belum siap, coba lagi.'); return; }
+            try { navigator.vibrate(30); } catch (e) {}
+            box.querySelectorAll('button').forEach(x => x.disabled = true);
+            b.dataset.pick = '1';
+            try {
+              conn.send({ t: 'a', i });
+              clearGuard();
+              guardTimer = setTimeout(() => {
+                if (box.querySelector('button[data-pick="1"]')) {
+                  unlockRemaining();
+                  say('Coba pilih lagi ya!');
+                }
+              }, 2500);
+            } catch (e) {
+              unlockRemaining();
+              say('Gagal kirim jawaban, coba lagi!');
+            }
+          };
           box.appendChild(b);
         });
       } else if (m.t === 'fb') {
+        clearGuard();
         try { navigator.vibrate(m.ok ? [60, 40, 60] : 200); } catch (e) {}
         if (m.ok) { box.innerHTML = ''; say('✅ Benar! Tunggu soal berikutnya.'); }
-        else { box.querySelectorAll('button').forEach(x => { if (!x.dataset.pick) x.disabled = false; }); say('❌ Salah, coba lagi!'); }
+        else {
+          box.querySelectorAll('button').forEach(x => {
+            if (x.dataset.pick === '1') {
+              x.dataset.wrong = '1';
+              delete x.dataset.pick;
+              x.disabled = true;
+            } else if (x.dataset.wrong !== '1') {
+              x.disabled = false;
+            }
+          });
+          say('❌ Salah, coba lagi!');
+        }
       }
     });
   });
